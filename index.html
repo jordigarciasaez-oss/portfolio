@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio | Jordi</title>
+<link rel="icon" href="IMG/cyber-attack_13727942.png "type="image/x-icon">
+
+
+<!-- Fuentes y librerías externas -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+<style>
+/* ===================== Variables globales ===================== */
+:root {
+  --bg: #0c0c0c;            /* Color de fondo principal */
+  --card: rgba(30,30,30,0.75); /* Color de tarjetas / paneles */
+  --text: #e5e5e5;           /* Color del texto principal */
+  --accent: #00b7ff;         /* Color de acento (botones, títulos) */
+  --gray: #aaa;               /* Color secundario / gris */
+}
+
+/* ===================== Reset y estilos base ===================== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Poppins', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition: background 0.3s ease;
+}
+a { text-decoration:none; color:inherit; }
+
+/* ===================== Sidebar ===================== */
+.sidebar {
+  width:280px;
+  background: var(--card);
+  padding:40px 30px;
+  display:flex; flex-direction:column; align-items:center;
+  position:fixed; top:0; left:0; bottom:0;
+  backdrop-filter: blur(12px);
+  transition: transform 0.4s ease;
+  z-index:80;
+  box-shadow: 0 0 40px rgba(0,0,0,0.25);
+  border-right: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Avatar del usuario */
+.avatar {
+  width:110px; height:110px; border-radius:50%;
+  border:2px solid var(--accent); overflow:hidden; margin-bottom:20px;
+  box-shadow: 0 0 15px rgba(0,183,255,0.3);
+}
+.avatar img { width:100%; height:100%; object-fit:cover; }
+
+/* Nombre y contacto */
+.sidebar h2 { font-size:1.3rem; margin-bottom:5px; font-weight:600; }
+.sidebar p.contact { text-align:center; margin-bottom:25px; font-size:0.9rem; color: var(--gray); }
+.sidebar p.contact i { color: var(--accent); margin-right:8px; }
+
+/* Navegación dentro del sidebar */
+.nav-links { display:flex; flex-direction:column; width:100%; margin-top:auto; gap:10px; }
+.nav-links a {
+  padding:12px 15px; border-radius:12px; color: var(--text);
+  display:flex; align-items:center; gap:10px;
+  transition: all 0.3s ease;
+}
+.nav-links a:hover, .nav-links a.active {
+  background: var(--accent);
+  color:#000;
+  font-weight:600;
+  box-shadow: 0 8px 20px rgba(0,170,255,0.3);
+}
+
+/* ===================== Contenido principal ===================== */
+.content {
+  margin-left: 280px;
+  padding: 60px;
+  position: relative;
+  z-index:50;
+}
+
+/* Secciones ocultas por defecto y animación */
+section { display:none; opacity:0; transform:translateY(10px); transition: all 0.6s ease-in-out; }
+section.active { display:block; opacity:1; transform:translateY(0); }
+
+/* Títulos y texto general */
+h1,h2,h3 {
+  margin-bottom:15px;
+  color: var(--accent);
+  letter-spacing:0.5px;
+  font-weight:600;
+  text-shadow: 0 0 10px rgba(0,183,255,0.25);
+}
+p { color: var(--text); line-height:1.6; margin-bottom:20px; }
+
+/* ===================== Cards ===================== */
+.grid { display:grid; gap:20px; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); }
+.card {
+  background: var(--card);
+  border-radius:18px;
+  padding:25px;
+  transition: all 0.4s ease;
+  box-shadow:0 0 15px rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  margin-bottom:40px;
+  border:1px solid rgba(255,255,255,0.06);
+}
+.card:hover { transform: translateY(-5px); box-shadow:0 10px 30px rgba(0,170,255,0.25); }
+
+/* ===================== Botones ===================== */
+.btn {
+  display:inline-block;
+  padding:15px 25px;
+  border-radius:12px;
+  font-weight:600;
+  transition: all 0.3s ease;
+  position:relative;
+  background: var(--accent);
+  color:#000;
+  box-shadow: 0 0 15px rgba(0,170,255,0.25);
+}
+.btn:hover {
+  transform:scale(1.05);
+  box-shadow: 0 0 30px rgba(0,183,255,0.4);
+}
+
+/* ===================== Footer ===================== */
+footer {
+  text-align:center;
+  padding:30px;
+  font-size:0.85rem;
+  color: var(--gray);
+  backdrop-filter: blur(6px);
+}
+
+/* ===================== Cursor de escritura ===================== */
+.cursor {
+  display:inline-block;
+  width:2px;
+  height:1.2em;
+  background-color: var(--accent);
+  margin-left:2px;
+  vertical-align:bottom;
+  animation: blink 0.7s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ===================== Menú hamburguesa ===================== */
+.menu-toggle {
+  display:none;
+  position:fixed; top:20px; right:20px;
+  font-size:1.8rem;
+  color: var(--accent);
+  cursor:pointer;
+  z-index:10000;
+  transition: transform 0.3s ease;
+}
+.menu-toggle:hover { transform: rotate(90deg); }
+
+/* ===================== Menú móvil ===================== */
+.mobile-menu {
+  display:none !important;
+  position:fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(20,20,20,0.97);
+  flex-direction:column;
+  gap:30px;
+  padding:60px 20px;
+  z-index:9999;
+  opacity:0;
+  transform: translateY(-20px);
+  transition: all 0.4s ease;
+  backdrop-filter: blur(10px);
+}
+.mobile-menu.show {
+  display:flex !important;
+  opacity:1;
+  transform: translateY(0);
+}
+.mobile-menu a {
+  color: var(--text);
+  font-size:1.3rem;
+  padding:15px;
+  border-radius:12px;
+  text-align:center;
+  transition: all 0.3s;
+}
+.mobile-menu a:hover, .mobile-menu a.active {
+  background: var(--accent);
+  color:#000;
+}
+
+/* ===================== Barras de habilidades ===================== */
+.skill-bar {
+  background: rgba(255,255,255,0.08);
+  border-radius:12px;
+  height:24px;           
+  overflow:hidden;
+  margin-bottom:15px;
+  position: relative;
+}
+
+.skill-bar-inner {
+  height:100%;
+  background: linear-gradient(90deg, var(--accent), #00d9ff);
+  width:0%;              /* empieza vacío */
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding-right:18px;
+  color:#fff;            
+  font-weight:600;
+  font-size: 0.75rem;
+  text-shadow: 0 0 4px rgba(0,0,0,0.5);
+  transition: none;      /* la animación la controla la clase .animate */
+}
+
+/* animación reiniciable controlada por JS */
+.skill-bar-inner.animate {
+  animation: fillBar 1.6s ease-in-out forwards;
+}
+
+@keyframes fillBar {
+  from { width: 0%; }
+  to { width: var(--target-width, 100%); }
+}
+
+
+/* ===================== Carrusel de herramientas ===================== */
+.tools-slider {
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.05);
+  padding: 15px 0;
+  box-shadow: 0 4px 15px rgba(0,183,255,0.15);
+  margin-top:20px;
+}
+
+.tools-slider-track {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  width: max-content;
+  animation: scrollTools 25s linear infinite;
+  will-change: transform;
+}
+
+.tools-slider-track i {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+/* Animación más suave y sin corte visible */
+@keyframes scrollTools {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ======== Portfolio ======== */
+#portfolio {
+  text-align: left;
+  padding: 60px 20px;
+}
+
+#portfolio h1 {
+  text-align: left;
+}
+
+#portfolio .portfolio-grid {
+  margin-top: 40px;
+}
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 25px;
+  margin-top: 40px;
+}
+
+#portfolio .card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  padding: 25px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#portfolio .card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 18px rgba(0,183,255,0.3);
+}
+
+#portfolio .icon {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+#portfolio h3 {
+  margin-bottom: 8px;
+  color: var(--accent, #00b7ff);
+}
+
+#portfolio p {
+  font-size: 0.9rem;
+  color: #ccc;
+}
+.card p i {
+  color: var(--accent);
+  margin-right: 6px;
+}
+
+
+
+
+/* ===================== Contacto ===================== */
+.info-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+.info-card {
+  flex: 1 1 200px;
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  border-radius: 16px;
+  color: #e5e5e5;
+  box-shadow: 0 4px 15px rgba(0,183,255,0.15);
+  transition: none;
+}
+
+/* Formulario de contacto y mapa */
+.contact-form-map {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin-bottom: 35px;
+}
+.contact-form-map form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.contact-form-map form input,
+.contact-form-map form textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  color: #e5e5e5;
+  font-family: 'Poppins', sans-serif;
+}
+.contact-form-map form input:focus,
+.contact-form-map form textarea:focus {
+  border-color: var(--accent);
+}
+.contact-form-map form button {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent);
+  color: #000;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.contact-form-map form button:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 20px rgba(0,183,255,0.3);
+}
+.map-container {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,183,255,0.15);
+}
+
+/* Redes sociales contacto */
+.contact-socials {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.contact-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.05);
+  text-decoration: none;
+  color: #e5e5e5;
+  font-size: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.contact-socials a:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(0,183,255,0.25);
+}
+
+/* ===================== Responsive ===================== */
+body.menu-open { overflow:hidden; }
+@media(max-width:900px){
+  .sidebar { display:none !important; }
+  .menu-toggle { display:block; }
+  .content { margin-left:0; padding:25px; }
+}
+/* ===== Sobre mí  ===== */
+#about { padding: 40px 20px; }
+.about-title { font-size:2.2rem; margin-bottom:24px; color:var(--accent); text-align:left; }
+
+/* contenedor: imagen + texto */
+.about-container {
+  display:flex;
+  gap:30px;
+  align-items:flex-start;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  max-width:1100px;
+}
+
+/* marco redondo y efecto para retrato virtual */
+.portrait-frame {
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  padding:6px;
+  background: linear-gradient(135deg, rgba(0,183,255,0.12), rgba(255,255,255,0.02));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: 0 8px 30px rgba(0,183,255,0.08);
+  transition: transform .45s ease, box-shadow .45s ease;
+}
+.portrait-frame img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  display:block;
+  filter: saturate(0.95) contrast(1.02);
+}
+
+/* hover suave en la imagen */
+.portrait-frame:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 18px 45px rgba(0,183,255,0.18); }
+
+/* texto principal */
+.about-text { flex:1 1 520px; min-width:260px; color:var(--text); }
+.about-text .intro { font-size:1.05rem; margin-bottom:14px; line-height:1.6; }
+
+/* columnas de listas */
+.about-columns {
+  display:flex;
+  gap:20px;
+  margin:8px 0 18px 0;
+  flex-wrap:wrap;
+}
+.about-column { flex:1 1 240px; min-width:220px; }
+.about-column h3 { margin-bottom:8px; color:var(--accent); font-size:1.05rem; }
+.about-column ul { list-style:none; padding:0; margin:0; }
+.about-column li {
+  display:flex; gap:10px; align-items:flex-start;
+  margin:10px 0; color:var(--text); font-size:0.96rem;
+}
+.about-column li i { color:var(--accent); min-width:22px; }
+
+/* objetivo / enfoque */
+.about-goal { margin-top:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.03); }
+.about-goal h3 { color:var(--accent); margin-bottom:8px; }
+
+/* barra de habilidades pequeña */
+.skill-list { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.skill { display:flex; flex-direction:column; gap:6px; }
+.skill span { font-size:0.9rem; color:var(--gray); display:block; }
+.skill-bar { background: rgba(255,255,255,0.05); border-radius:10px; height:12px; overflow:hidden; }
+.skill-fill {
+  height:100%; background: linear-gradient(90deg, var(--accent), #00d9ff);
+  display:flex; align-items:center; justify-content:flex-end; color:#000; font-weight:700; padding-right:8px;
+  border-radius:10px;
+  transition: width 1.2s ease-in-out;
+}
+
+/* pequeñas animaciones de entrada */
+.about-title { opacity:0; transform: translateY(-10px); animation:aboutFade 0.7s forwards 0.1s; }
+@keyframes aboutFade { to { opacity:1; transform:translateY(0); } }
+.about-container { opacity:0; transform: translateY(8px); animation:aboutContent 0.9s forwards 0.25s; }
+@keyframes aboutContent { to { opacity:1; transform:translateY(0); } }
+
+/* responsivo */
+@media(max-width:900px){
+  .about-container { flex-direction:column; align-items:center; text-align:center; }
+  .about-text { text-align:center; }
+  .about-column { min-width:unset; }
+  .portrait-frame { width:180px; height:180px; }
+  .about-title { text-align:center; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Partículas de fondo -->
+<div id="particles-js"></div>
+
+<!-- Menú hamburguesa -->
+<i class="fas fa-bars menu-toggle"></i>
+
+<!-- Sidebar principal -->
+<aside class="sidebar" data-aos="fade-right">
+  <div class="avatar"><img src="IMG/Logo.png" alt="Jordi"></div>
+  <h2>Jordi Garcia Saez </h2>
+  <div class="nav-links">
+    <a href="#" class="active" data-target="about"><i class="fa-solid fa-user"></i> Sobre mí</a>
+    <a href="#" data-target="resume"><i class="fa-solid fa-file-lines"></i> CV</a>
+    <a href="#" data-target="portfolio"><i class="fa-solid fa-briefcase"></i> Proyectos</a>
+    <a href="#" data-target="contact"><i class="fa-solid fa-envelope"></i> Contacto</a>
+  </div>
+</aside>
+
+<!-- Menú móvil -->
+<div class="mobile-menu">
+  <a href="#" class="active" data-target="about"><i class="fa-solid fa-user"></i> Sobre mí</a>
+  <a href="#" data-target="resume"><i class="fa-solid fa-file-lines"></i> CV</a>
+  <a href="#" data-target="portfolio"><i class="fa-solid fa-briefcase"></i> Proyectos</a>
+  <a href="#" data-target="contact"><i class="fa-solid fa-envelope"></i> Contacto</a>
+</div>
+
+<!-- Contenido principal -->
+<main class="content">
+
+<!-- Sobre mí -->
+<section id="about" class="active">
+  <h1 data-text="Sobre mí" class="about-title">Sobre mí</h1>
+
+  <div class="about-container">
+    <!-- Marco redondo para tu retrato virtual -->
+    <div class="about-image">
+      <div class="portrait-frame">
+        <img src="IMG/Diseño sin título.png"Retrato virtual de Jordi>
+      </div>
+    </div>
+
+    <!-- Texto y detalles -->
+    <div class="about-text">
+      <p class="intro">
+        Soy graduado en <strong>ASIX</strong> con perfil en <strong>Ciberseguridad</strong> y experiencia en <strong>sistemas</strong>.
+        Me enfoco en construir infraestructuras seguras, auditar entornos y aplicar buenas prácticas para proteger servicios y datos.
+      </p>
+
+      <div class="about-columns">
+        <div class="about-column">
+          <h3>Especialidades</h3>
+          <ul>
+            <li><i class="fas fa-shield-alt"></i> Seguridad de redes y perimeter hardening</li>
+            <li><i class="fas fa-fingerprint"></i> Gestión de identidades y control de accesos (IAM)</li>
+            <li><i class="fas fa-network-wired"></i> Diseño y administración de sistemas y redes</li>
+            <li><i class="fab fa-docker"></i> Contenedores y orquestación (Docker)</li>
+          </ul>
+        </div>
+
+        <div class="about-column">
+          <h3>Ética & Hacking</h3>
+          <ul>
+            <li><i class="fas fa-user-secret"></i> Pentesting y pruebas de intrusión (ética)</li>
+            <li><i class="fas fa-search"></i> Auditorías vulnerabilidad y reporting</li>
+            <li><i class="fas fa-shield-virus"></i> Hardening de servicios y mitigación</li>
+            <li><i class="fas fa-book-reader"></i> Formación y concienciación en seguridad</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="about-goal">
+        <h3>Mi enfoque</h3>
+        <p>
+          Combino conocimientos de sistemas y networking con técnicas de ciberseguridad para ofrecer
+          soluciones seguras desde el diseño hasta la operación. Me gustan los retos técnicos y el trabajo colaborativo.
+        </p>
+      </div>
+
+      <!-- Pequeña lista de skills con barras -->
+      <div class="skill-list">
+        <p>Seguridad / Pentesting</p>
+      <div class="skill-bar"><div class="skill-bar-inner" data-width="85%">85%</div></div>
+        <p>Sistemas / Linux</p>
+      <div class="skill-bar"><div class="skill-bar-inner" data-width="90%">90%</div></div>
+        <p>Redes / Infraestructura</p>
+      <div class="skill-bar"><div class="skill-bar-inner" data-width="80%">80%</div></div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- CV -->
+<section id="resume">
+  <h1 data-text="Currículum">Currículum</h1>
+  <div class="card">
+    <h2 data-text="Habilidades Técnicas">Habilidades Técnicas</h2>
+    <p>Administración de Servidores</p>
+    <div class="skill-bar"><div class="skill-bar-inner" data-width="90%">90%</div></div>
+    <p>Bases de Datos / Backup</p>
+    <div class="skill-bar"><div class="skill-bar-inner" data-width="80%">80%</div></div>
+    <p>Seguridad en Sistemas / Hardening</p>
+    <div class="skill-bar"><div class="skill-bar-inner" data-width="70%">70%</div></div>
+    <p>Cifrado / Políticas de Seguridad</p>
+    <div class="skill-bar"><div class="skill-bar-inner" data-width="75%">75%</div></div>
+
+    <!-- Carrusel de herramientas -->
+    <div class="tools-slider">
+      <div class="tools-slider-track">
+        <!-- Iconos con color original -->
+        <i class="fab fa-html5" style="color:#E44F26"></i>
+        <i class="fab fa-css3-alt" style="color:#1572B6"></i>
+        <i class="fab fa-js" style="color:#F7DF1E"></i>
+        <i class="fab fa-python" style="color:#3776AB"></i>
+        <i class="fab fa-linux" style="color:#FCC624"></i>
+        <i class="fas fa-server" style="color:#6C757D"></i>
+        <i class="fas fa-code" style="color:#00D8FF"></i>
+        <i class="fas fa-box" style="color:#FF6347"></i>
+        <i class="fas fa-cube" style="color:#0078D4"></i>
+        <i class="fab fa-github" style="color:#181717"></i>
+        <i class="fas fa-network-wired" style="color:#0F9D58"></i>
+        <i class="fab fa-docker" style="color:#2496ED"></i>
+        <i class="fas fa-database" style="color:#4DB33D"></i>
+        <i class="fas fa-cloud" style="color:#00ADEF"></i>
+        <i class="fas fa-hdd" style="color:#0078D4"></i>
+        <i class="fas fa-folder-open" style="color:#F0C000"></i>
+        <i class="fab fa-git-alt" style="color:#F05032"></i>
+        <i class="fas fa-robot" style="color:#9C27B0"></i>
+        <i class="fas fa-cubes" style="color:#0078D4"></i>
+        <i class="fas fa-network-wired" style="color:#1E90FF"></i>
+        <i class="fas fa-server" style="color:#2ECC71"></i>
+        <i class="fas fa-bug" style="color:#6f42c1"></i> 
+        <i class="fas fa-search" style="color:#FF0000"></i> 
+        <i class="fas fa-eye" style="color:#005D9C"></i> 
+
+        <!-- Repetición para loop infinito -->
+        <i class="fab fa-html5" style="color:#E44F26"></i>
+        <i class="fab fa-css3-alt" style="color:#1572B6"></i>
+        <i class="fab fa-js" style="color:#F7DF1E"></i>
+        <i class="fab fa-python" style="color:#3776AB"></i>
+        <i class="fab fa-linux" style="color:#FCC624"></i>
+        <i class="fas fa-server" style="color:#6C757D"></i>
+        <i class="fas fa-code" style="color:#00D8FF"></i>
+        <i class="fas fa-box" style="color:#FF6347"></i>
+        <i class="fas fa-cube" style="color:#0078D4"></i>
+        <i class="fab fa-github" style="color:#181717"></i>
+        <i class="fas fa-network-wired" style="color:#0F9D58"></i>
+        <i class="fab fa-docker" style="color:#2496ED"></i>
+        <i class="fas fa-database" style="color:#4DB33D"></i>
+        <i class="fas fa-cloud" style="color:#00ADEF"></i>
+        <i class="fas fa-hdd" style="color:#0078D4"></i>
+        <i class="fas fa-folder-open" style="color:#F0C000"></i>
+        <i class="fab fa-git-alt" style="color:#F05032"></i>
+        <i class="fas fa-robot" style="color:#9C27B0"></i>
+        <i class="fas fa-cubes" style="color:#0078D4"></i>
+        <i class="fas fa-network-wired" style="color:#1E90FF"></i>
+        <i class="fas fa-server" style="color:#2ECC71"></i>
+        <i class="fas fa-bug" style="color:#6f42c1"></i> 
+        <i class="fas fa-search" style="color:#FF0000"></i> 
+        <i class="fas fa-eye" style="color:#005D9C"></i> 
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Estudios, Experiencia y Certificaciones -->
+<div class="card">
+  <h2 data-text="Estudios">Estudios</h2>
+  <p><i class="fa-solid fa-shield-halved"></i> <strong>Grado Superior en Administración de Sistemas Informáticos en Red</strong> (Perfil Ciberseguridad)</p>
+  <p><i class="fa-solid fa-network-wired"></i> <strong>Grado Medio en Sistemas Microinformáticos y Redes</strong></p>
+</div>
+ <div class="card">
+    <h2 data-text="Experiencia Profesional">Experiencia Profesional</h2>
+    <p><i class="fa-solid fa-building"></i> <strong>Tenea Tecnologías</strong> (Actualidad) — Soporte técnico y gestión básica de sistemas.</p>
+    <p><i class="fa-solid fa-graduation-cap"></i> <strong>Prácticas Grado Superior - Ayuntamiento de Collbató</strong> (2025) — Prácticas como administrador informático, gestionando redes, equipos y soporte técnico general.</p>
+</div>
+<div class="card">
+  <h2 data-text="Certificaciones">Certificaciones</h2>
+  <p><i class="fab fa-google"></i> Ciberseguridad de Google</p>
+  <p><i class="fas fa-university"></i> BBVA Cybersecurity for Tech Professionals</p>
+</div>
+
+</section>
+
+<!-- Proyectos -->
+<section id="portfolio">
+  <h1 data-text="Proyectos">Proyectos</h1>
+  <div class="portfolio-grid">
+
+    <div class="card" data-aos="zoom-in">
+      <div class="icon"><i class="fas fa-fish" style="color:#ff4d4d;"></i></div>
+      <h3>Gophish | ICIBE</h3>
+      <p>Simulación de ataques de phishing ético para formación y concienciación.</p>
+    </div>
+
+    <div class="card" data-aos="zoom-in" data-aos-delay="100">
+      <div class="icon"><i class="fas fa-network-wired" style="color:#00d8ff;"></i></div>
+      <h3>NAS con VPN | ZimaOS</h3>
+      <p>Servidor NAS personalizado con acceso remoto seguro mediante VPN.</p>
+    </div>
+
+    <div class="card" data-aos="zoom-in" data-aos-delay="200">
+      <div class="icon"><i class="fas fa-server" style="color:#ffb400;"></i></div>
+      <h3>Infraestructura Virtualizada</h3>
+      <p>Entorno completo de virtualización con múltiples sistemas y automatización.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- Contacto -->
+<section id="contact">
+  <h1 data-text="Contacto">Contacto</h1>
+  <p>¿Tienes un proyecto en mente? Escríbeme y lo hablamos.</p>
+
+  <!-- Tarjetas de contacto -->
+  <div class="info-cards">
+    <div class="info-card"><h2>Correo</h2><p>jordigarciasaez@gmail.com </p></div>
+    <div class="info-card"><h2>Teléfono</h2><p>+34 654 043 374</p></div>
+    <div class="info-card"><h2>Dirección</h2><p>Barcelona, España</p></div>
+  </div>
+
+  <!-- Formulario + mapa -->
+<div class="contact-form-map">
+  <form id="contact-form">
+    <input type="text" id="nombre" placeholder="Nombre (asunto)" required>
+    <input type="email" id="correo" placeholder="Correo (remitente)" required>
+    <textarea id="mensaje" placeholder="Mensaje" required></textarea>
+    <button type="submit">Enviar</button>
+  </form>
+
+  <div class="map-container">
+    <iframe src="https://maps.google.com/maps?q=Barcelona&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+            width="100%" height="250" frameborder="0" style="border:0;" allowfullscreen></iframe>
+  </div>
+</div>
+
+
+  <!-- Redes sociales -->
+  <div class="contact-socials">
+    <a href="https://twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+    <a href="https://github.com" target="_blank"><i class="fab fa-github"></i></a>
+    <a href="https://instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.linkedin.com/in/jordi-garcia-a18334390/" target="_blank"><i class="fab fa-linkedin"></i></a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>© 2025 Jordi — Portfolio </p>
+</footer>
+
+</main>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+/* ===================== Inicialización de animaciones AOS ===================== */
+AOS.init({ duration: 800 });
+
+/* ===================== Variables y enlaces ===================== */
+const navLinks = document.querySelectorAll('.nav-links a');
+const mobileLinks = document.querySelectorAll('.mobile-menu a');
+const sections = document.querySelectorAll('section');
+const menuToggle = document.querySelector('.menu-toggle');
+const mobileMenu = document.querySelector('.mobile-menu');
+
+/* ===================== Función para activar sección ===================== */
+function activateSection(target) {
+  // Oculta todas las secciones
+  sections.forEach(sec => sec.classList.remove('active'));
+  // Muestra la sección deseada
+  const sec = document.getElementById(target);
+  sec.classList.add('active');
+  // Inicia animación de escritura en el título
+  const title = sec.querySelector('h1') || sec.querySelector('h2');
+  if(title) typeTitle(title, title.dataset.text, 120);
+}
+
+/* ===================== Eventos menú lateral ===================== */
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    activateSection(link.dataset.target);
+    navLinks.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+/* ===================== Eventos menú móvil ===================== */
+mobileLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    activateSection(link.dataset.target);
+    mobileLinks.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    mobileMenu.classList.remove('show');
+    document.body.classList.remove('menu-open');
+  });
+});
+
+/* ===================== Toggle menú móvil ===================== */
+menuToggle.addEventListener('click', () => {
+  mobileMenu.classList.toggle('show');
+  document.body.classList.toggle('menu-open');
+});
+
+/* ===================== Animación de barras de habilidades ===================== */
+function animateSkillBars() {
+  document.querySelectorAll('.skill-bar-inner').forEach(bar => {
+    const target = bar.dataset.width || bar.getAttribute('data-width') || '80%';
+    // fijar variable CSS con el porcentaje objetivo
+    bar.style.setProperty('--target-width', target);
+    // reiniciar la clase para forzar la animación
+    bar.classList.remove('animate');
+    void bar.offsetWidth; // reflow forzado
+    bar.classList.add('animate');
+  });
+}
+
+// animar al cargar la página
+window.addEventListener('load', animateSkillBars);
+
+// también animar cuando cambias de sección (si usas activateSection)
+if (typeof activateSection === 'function') {
+  const originalActivate = activateSection;
+  window.activateSection = function(target) {
+    originalActivate(target);
+    // pequeña espera para dejar que la sección se muestre
+    setTimeout(animateSkillBars, 120);
+  };
+}
+
+// opcional: volver a animar si el usuario recarga con back/forward
+window.addEventListener('pageshow', (e) => { if (e.persisted) animateSkillBars(); });
+
+
+/* ===================== Función efecto escritura ===================== */
+function typeTitle(element, text, speed = 120) {
+  element.textContent = ""; 
+  const textNode = document.createElement("span");
+  const cursor = document.createElement("span");
+  cursor.classList.add("cursor");
+  element.appendChild(textNode);
+  element.appendChild(cursor);
+
+  let i = 0;
+  const interval = setInterval(() => {
+    textNode.textContent = text.substring(0, i + 1);
+    i++;
+    if (i >= text.length) {
+      clearInterval(interval);
+      setTimeout(() => cursor.remove(), 200);
+    }
+  }, speed);
+}
+
+// Ejecutar efecto en títulos activos al cargar la página
+document.querySelectorAll('section.active h1, section.active h2').forEach(el => {
+  typeTitle(el, el.dataset.text);
+});
+
+/* === Carrusel infinito sin corte === */
+const track = document.querySelector('.tools-slider-track');
+if (track) {
+  const original = track.innerHTML;
+  track.innerHTML = original + original; 
+}
+/* ===================== Formulario de contacto con mailto ===================== */
+document.getElementById("contact-form").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const nombre = encodeURIComponent(document.getElementById("nombre").value);
+  const correo = encodeURIComponent(document.getElementById("correo").value);
+  const mensaje = encodeURIComponent(document.getElementById("mensaje").value);
+
+  const destinatario = "jordigarciasaez@gmail.com "; 
+  const asunto = nombre;
+  const cuerpo = `De: ${correo}\n\n${mensaje}`;
+
+  const mailtoLink = `mailto:${destinatario}?subject=${asunto}&body=${encodeURIComponent(cuerpo)}`;
+
+  // Muestra un pequeño aviso antes de abrir el cliente de correo
+  alert("Abriendo tu cliente de correo...");
+  window.location.href = mailtoLink;
+});
+
+
+/* ===================== Partículas de fondo ===================== */
+tsParticles.load("particles-js", {
+  fpsLimit: 60,
+  particles: {
+    number: { value: 70 },
+    color: { value: "#00b7ff" },
+    shape: { type: "circle" },
+    opacity: { value: 0.25 },
+    size: { value: { min:1, max:3 } },
+    move: { enable:true, speed:1.2, direction:"none", outModes:{ default:"bounce" } }
+  },
+  interactivity: {
+    events:{ onHover:{ enable:true, mode:"repulse" }, onClick:{ enable:true, mode:"push" } },
+    modes:{ repulse:{ distance:100 }, push:{ quantity:4 } }
+  },
+  detectRetina:true
+});
+</script>
+</body>
+</html>
